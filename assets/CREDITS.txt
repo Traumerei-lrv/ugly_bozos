@@ -1,0 +1,142 @@
+================================================================================
+ASSET CREDITS & REGISTER — 2D Stickman Alien Shooter (Pygame Final Project)
+================================================================================
+
+All sprite assets listed below are ORIGINAL pixel art created specifically for
+this project using locally installed Aseprite (exported from editable .aseprite
+source files in assets/aseprite/).
+
+License: Original Project Artwork (Team-owned / CC0 equivalent for class project)
+Tool: Aseprite (local build)
+
+--------------------------------------------------------------------------------
+1. PLAYER CHARACTER (Black & White)
+--------------------------------------------------------------------------------
+- assets/aseprite/stickman.aseprite
+- assets/front_views/stickman_front.png             (32x32 single front view)
+- assets/spritesheets/stickman_sheet.png            (128x256, 4 cols x 8 rows of 32x32)
+  Rows (0-7): walk_down, walk_up, walk_left, walk_right,
+              shoot_down, shoot_up, shoot_left, shoot_right
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+--------------------------------------------------------------------------------
+2. PLAYER BULLET VARIATIONS & POWER-UP PICKUPS (Black & White)
+--------------------------------------------------------------------------------
+- assets/aseprite/bullets.aseprite
+- assets/spritesheets/bullets_sheet.png             (64x80, 4 cols x 5 rows of 16x16)
+  Rows (0-4): bullet_normal, bullet_rapid, bullet_spread, bullet_laser, bullet_heavy
+- Single Front Views (16x16):
+  * assets/front_views/bullet_normal_front.png
+  * assets/front_views/bullet_rapid_front.png
+  * assets/front_views/bullet_spread_front.png
+  * assets/front_views/bullet_laser_front.png
+  * assets/front_views/bullet_heavy_front.png
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+- assets/aseprite/powerups.aseprite
+- assets/spritesheets/powerups_sheet.png            (64x80, 4 cols x 5 rows of 16x16)
+  Rows (0-4): powerup_rapid, powerup_spread, powerup_laser, powerup_heavy, powerup_life
+- Single Front Views (16x16):
+  * assets/front_views/powerup_rapid_front.png
+  * assets/front_views/powerup_spread_front.png
+  * assets/front_views/powerup_laser_front.png
+  * assets/front_views/powerup_heavy_front.png
+  * assets/front_views/powerup_life_front.png
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+--------------------------------------------------------------------------------
+3. UGLY ALIEN ENEMIES — LEVELS 1 TO 5 (Difficulty Color-Coded)
+--------------------------------------------------------------------------------
+- Level 1 (Easy - Green): "Gloop-Eye Grunter"
+  * assets/aseprite/alien_lv1_green.aseprite
+  * assets/front_views/alien_lv1_green_front.png    (32x32 single front view)
+  * assets/spritesheets/alien_lv1_green_sheet.png   (128x96, 4x3: move, attack, hurt_death)
+
+- Level 2 (Easy+ - Green): "Bloat-Bug Spitter"
+  * assets/aseprite/alien_lv2_green.aseprite
+  * assets/front_views/alien_lv2_green_front.png    (32x32 single front view)
+  * assets/spritesheets/alien_lv2_green_sheet.png   (128x96, 4x3: move, attack, hurt_death)
+
+- Level 3 (Normal - Yellow): "Screech-Maw Stalker"
+  * assets/aseprite/alien_lv3_yellow.aseprite
+  * assets/front_views/alien_lv3_yellow_front.png   (32x32 single front view)
+  * assets/spritesheets/alien_lv3_yellow_sheet.png  (128x96, 4x3: move, attack, hurt_death)
+
+- Level 4 (Normal+ - Yellow): "Brain-Lump Crawler"
+  * assets/aseprite/alien_lv4_yellow.aseprite
+  * assets/front_views/alien_lv4_yellow_front.png   (32x32 single front view)
+  * assets/spritesheets/alien_lv4_yellow_sheet.png  (128x96, 4x3: move, attack, hurt_death)
+
+- Level 5 (Harder - Red): "Gore-Horn Ravager"
+  * assets/aseprite/alien_lv5_red.aseprite
+  * assets/front_views/alien_lv5_red_front.png      (32x32 single front view)
+  * assets/spritesheets/alien_lv5_red_sheet.png     (128x96, 4x3: move, attack, hurt_death)
+
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+--------------------------------------------------------------------------------
+4. ENEMY PROJECTILES (Difficulty Color-Coded)
+--------------------------------------------------------------------------------
+- assets/aseprite/enemy_bullets.aseprite
+- assets/spritesheets/enemy_bullets_sheet.png       (64x64, 4 cols x 4 rows of 16x16)
+  Rows (0-3): enemy_bullet_green, enemy_bullet_yellow, enemy_bullet_red, enemy_bullet_purple
+- Single Front Views (16x16):
+  * assets/front_views/enemy_bullet_green_front.png
+  * assets/front_views/enemy_bullet_yellow_front.png
+  * assets/front_views/enemy_bullet_red_front.png
+  * assets/front_views/enemy_bullet_purple_front.png
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+--------------------------------------------------------------------------------
+5. FINAL BOSS — BOSS LEVEL (Purple Ugly Alien Overlord)
+--------------------------------------------------------------------------------
+- "Overlord Grotesqua" (Multi-Phase Purple Alien Boss)
+  * assets/aseprite/boss_purple.aseprite
+  * assets/front_views/boss_purple_front.png        (64x64 Phase 1 front view)
+  * assets/front_views/boss_purple_phase2_front.png (64x64 Phase 2 magenta-purple shift)
+  * assets/front_views/boss_purple_phase3_front.png (64x64 Phase 3 overcharged violet)
+  * assets/spritesheets/boss_purple_sheet.png       (256x384, 4 cols x 6 rows of 64x64)
+    Rows (0-5): phase1_move, phase1_attack, phase2_move, phase2_attack,
+                phase3_move, hit_and_defeat
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+--------------------------------------------------------------------------------
+6. SWAMP TILESETS & PIXEL UI ASSETS (Created in Local Aseprite)
+--------------------------------------------------------------------------------
+- Swamp Tilesets (32x32 seamless tiles, 192x32 horizontal sheets):
+  * assets/tiles_concepts/option_a_peat_bog_sheet.png (.aseprite)
+  * assets/tiles_concepts/option_b_bio_marsh_sheet.png (.aseprite)
+  * assets/tiles_concepts/option_c_bayou_boardwalk_sheet.png (.aseprite)
+  * assets/tiles_concepts/option_d_midnight_fen_sheet.png (.aseprite)
+- Pixelated UI Assets (buttons, panel, cards, sky, 3D blocky titles, controls, terrain & level select):
+  * assets/ui/landing_sky.png, terrain_sky.png, title_logo.png, title_tagline.png
+  * assets/ui/title_controls.png, title_terrain.png, title_levels.png
+  * assets/ui/terrain_pointer.png, terrain_pointer_grey.png
+  * assets/ui/terrain_badge_bayou.png, terrain_badge_marsh.png, terrain_badge_fen.png
+  * assets/ui/panel_box.png, btn_play_selected.png, btn_play_normal.png
+  * assets/ui/btn_controls_selected.png, btn_controls_normal.png
+  * assets/ui/btn_back_selected.png, btn_back_normal.png
+  * assets/ui/controls_panel.png, controls_left_panel.png, controls_right_panel.png
+  * assets/ui/terrain_card_bayou_selected.png, terrain_card_bayou_normal.png
+  * assets/ui/terrain_card_marsh_selected.png, terrain_card_marsh_normal.png
+  * assets/ui/terrain_card_fen_selected.png, terrain_card_fen_normal.png
+  * assets/ui/level_card_1..6_selected.png, level_card_1..6_unlocked.png, level_card_1..6_locked.png
+  * assets/ui/icon_lock.png, icon_heart_full.png, icon_heart_empty.png
+  * assets/ui/keycap_sq.png, keycap_med.png, keycap_wide.png
+  * assets/ui/selector_arrow.png, play_icon.png
+  * assets/ui/card_selected.png, card_normal.png, pill_selected.png, pill_normal.png, btn_small.png
+  * assets/aseprite/ui_buttons.aseprite, ui_panel.aseprite, ui_terrain_cards.aseprite, ui_controls_panel.aseprite, title_logo.aseprite
+  Author: Project Team (created in Aseprite)
+  License: Original Artwork
+
+--------------------------------------------------------------------------------
+7. SOUND / MUSIC (To be added during development)
+--------------------------------------------------------------------------------
+(Any future OpenGameArt SFX/music under CC0, OGA-BY, or CC-BY must be logged
+here with exact author, URL, and license.)
