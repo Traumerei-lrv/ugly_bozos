@@ -128,10 +128,11 @@ Tool: Aseprite (local build)
   * assets/ui/terrain_card_fen_selected.png, terrain_card_fen_normal.png
   * assets/ui/level_card_1..6_selected.png, level_card_1..6_unlocked.png, level_card_1..6_locked.png
   * assets/ui/icon_lock.png, icon_heart_full.png, icon_heart_empty.png
+  * assets/ui/icon_trophy.png, icon_star_full.png, icon_star_empty.png
   * assets/ui/keycap_sq.png, keycap_med.png, keycap_wide.png
   * assets/ui/selector_arrow.png, play_icon.png
   * assets/ui/card_selected.png, card_normal.png, pill_selected.png, pill_normal.png, btn_small.png
-  * assets/aseprite/ui_buttons.aseprite, ui_panel.aseprite, ui_terrain_cards.aseprite, ui_controls_panel.aseprite, title_logo.aseprite
+  * assets/aseprite/ui_buttons.aseprite, ui_panel.aseprite, ui_terrain_cards.aseprite, ui_controls_panel.aseprite, title_logo.aseprite, ui_winner_icons.aseprite
   Author: Project Team (created in Aseprite)
   License: Original Artwork
 

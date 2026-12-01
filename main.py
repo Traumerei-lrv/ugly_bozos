@@ -17,9 +17,10 @@ def main():
     pygame.display.set_caption(settings.GAME_TITLE)
     clock = pygame.time.Clock()
 
-    # Load ALL menu and gameplay assets ONCE before the game loop (Lesson 3)
+    # Load ALL menu, gameplay, and overlay assets ONCE before the game loop (Lesson 3)
     menu_assets = menu.load_landing_assets()
     game_assets = level.load_gameplay_assets()
+    overlay_assets = screens.load_overlay_assets()
     menu_state = menu.create_landing_state(menu_assets)
 
     current_screen = "landing"
@@ -131,7 +132,9 @@ def main():
                 cleared = level_state["level_num"]
                 menu.finish_level(cleared)
                 active_stage = "play_level"
-                overlay = screens.create_level_clear_overlay(cleared, level_state["score"])
+                overlay = screens.create_level_clear_overlay(
+                    cleared, level_state["score"], level_state["player"]["lives"]
+                )
                 current_screen = "overlay"
 
         elif current_screen == "play_boss":
@@ -144,6 +147,9 @@ def main():
                 active_stage = "play_boss"
                 overlay = screens.create_victory_overlay(boss_state["score"])
                 current_screen = "overlay"
+
+        elif current_screen == "overlay":
+            screens.update_overlay(dt, overlay)
 
         # 3. DRAW
         if current_screen == "landing":
@@ -164,7 +170,7 @@ def main():
                 level.draw_level(screen, game_assets, level_state)
             elif active_stage == "play_boss" and boss_state is not None:
                 boss.draw_boss_fight(screen, game_assets, boss_state)
-            screens.draw_overlay(screen, overlay)
+            screens.draw_overlay(screen, overlay, overlay_assets)
 
         # 4. FLIP
         pygame.display.flip()
