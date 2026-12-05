@@ -1,5 +1,5 @@
 # settings.py
-# Shared sizes, colors, speeds, timers, and asset paths for "Ugly Bastards".
+# Shared sizes, colors, speeds, timers, and asset paths for "Ugly Bozos".
 
 import os
 
@@ -7,7 +7,7 @@ import os
 SCREEN_WIDTH = 960
 SCREEN_HEIGHT = 600
 FPS = 60
-GAME_TITLE = "Ugly Bastards"
+GAME_TITLE = "Ugly Bozos"
 
 # HUD and Arena layout
 HUD_HEIGHT = 56
@@ -57,10 +57,12 @@ PLAYER_INVULN_TIME = 1.25
 PLAYER_HITBOX_W = 28
 PLAYER_HITBOX_H = 36
 
-# Weapon settings (bullet power-up variations)
+# Weapon and Shield power-up settings
 POWERUP_DURATION = 10.0
+SHIELD_DURATION = 7.0
 POWERUP_DROP_CHANCE = 0.34
 POWERUP_LIFETIME = 11.0
+COLOR_SHIELD = (108, 238, 255)
 
 WEAPON_STATS = {
     "normal": {"name": "NORMAL", "cooldown": 0.25, "speed": 500.0, "damage": 1, "pierce": False},
@@ -86,6 +88,43 @@ BOSS_SPEED_P1 = 105.0
 BOSS_SPEED_P2 = 155.0
 BOSS_SPEED_P3 = 200.0
 
+# Audio volume levels (0.0 to 1.0)
+MUSIC_VOLUME = 0.34
+SFX_VOLUME = 0.56
+
+# Playable Character Roster (all 4 share identical 128x256 8x4 Aseprite sheets)
+HERO_KEYS = ["stickman", "hero_man", "hero_char2", "hero_char3"]
+HERO_DATA = {
+    "stickman": {
+        "name": "STICKMAN",
+        "tag": "CLASSIC OG",
+        "sheet": "stickman_sheet.png",
+        "accent": (235, 242, 255),
+        "stage": "fen",
+    },
+    "hero_man": {
+        "name": "TITO NI RENE",
+        "tag": "GOLD CROSS",
+        "sheet": "hero_man_sheet.png",
+        "accent": (255, 218, 108),
+        "stage": "bayou",
+    },
+    "hero_char2": {
+        "name": "TITA NI RENE",
+        "tag": "ASH BOB",
+        "sheet": "hero_char2_sheet.png",
+        "accent": (255, 184, 152),
+        "stage": "bayou",
+    },
+    "hero_char3": {
+        "name": "MAMA NI RENE",
+        "tag": "WHITE TEE",
+        "sheet": "hero_char3_sheet.png",
+        "accent": (132, 224, 255),
+        "stage": "fen",
+    },
+}
+
 # Folder paths built with os.path so the game runs from any folder (Lesson 3)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
@@ -93,3 +132,4 @@ SPRITES_DIR = os.path.join(ASSETS_DIR, "spritesheets")
 FRONT_DIR = os.path.join(ASSETS_DIR, "front_views")
 TILES_DIR = os.path.join(ASSETS_DIR, "tiles_concepts")
 UI_DIR = os.path.join(ASSETS_DIR, "ui")
+AUDIO_DIR = os.path.join(ASSETS_DIR, "audio")

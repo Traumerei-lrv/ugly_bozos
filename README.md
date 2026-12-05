@@ -1,8 +1,8 @@
-# Ugly Bastards
+# Ugly Bozos
 
 > *"Let's kill every ugliness in the world."*
 
-**Ugly Bastards** is a 2D top-down pixel-art swamp shooter built with **Python** and **Pygame** only (+ Python standard library `os`, `math`, and `random`). You play as a nimble Black & White Stickman surviving escalating waves of color-coded ugly aliens across 5 progressive levels before facing the 3-phase Final Boss, **Overlord Grotesqua**.
+**Ugly Bozos** is a 2D top-down pixel-art swamp shooter built with **Python** and **Pygame** only (+ Python standard library `os`, `math`, and `random`). You play as a nimble Black & White Stickman surviving escalating waves of color-coded ugly aliens across 5 progressive levels before facing the 3-phase Final Boss, **Overlord Grotesqua**.
 
 ![Landing Page](assets/previews/landing.png)
 
@@ -30,8 +30,9 @@ All sprites, seamless swamp tilesets, and pixelated UI elements are **100% origi
 
 - **High-Contrast Visual Clarity:** A crisp Black & White Stickman and B&W weapon projectiles stand out unmistakably against atmospheric dark swamp terrains and brightly color-coded aliens (**Green** Easy → **Yellow** Normal → **Red** Harder → **Purple** Final Boss).
 - **3 Selectable Swamp Biomes:** Choose between **Sunken Bayou**, **Toxic Marsh**, or **Midnight Fen** before battle — each renders a custom 6-tile seamless `15×9` arena with animated rippling water.
-- **5 Collectible B&W Weapon Upgrades:** Drop randomly from defeated aliens — **Normal**, **Rapid** (twin darts), **Spread** (3-way stars), **Laser** (piercing beam), **Heavy** (4-damage mega orb), plus **+1 Life** hearts.
+- **6 Collectible B&W Power-Ups:** Drop randomly from defeated aliens — **Rapid** (twin darts), **Spread** (3-way stars), **Laser** (piercing beam), **Heavy** (4-damage mega orb), **+1 Life** hearts, and **Shield** (`7 s` protective energy dome making Stickman completely immune to all enemy hits, bullets, boss attacks, and toxic bogs!).
 - **Level Lock Progression:** Only Level 1 starts unlocked; clearing each level unlocks the next stage and triggers the crowned 3-star Winner Banner (with a `0.75 s` input grace delay and disabled `Space` confirm so shot-spam never skips it).
+- **Spooky-Goofy Meme Swamp Soundtrack & SFX:** 100% original retro `.wav` audio — an ordered 3-track spooky stereo menu playlist (*Cursed Swamp Music Box* → *Midnight Cathedral* → *Phantom Bayou*), looping Levels 1–5 & Boss tracks, distinct weapon sounds for all 5 upgrades, goofy alien squelch-pops, victory fanfares, and a comical sad-trombone Game Over sting (press `M` anytime to mute/unmute).
 
 | Controls & Sprite Guide | Terrain Selection | Level Select (Lock Rule) |
 | :---: | :---: | :---: |
@@ -62,6 +63,7 @@ All asset paths use `os.path.join` relative to `settings.py`, so the game runs c
 | **Move (4 Directions)** | `W A S D` or `Arrow Keys` |
 | **Shoot** | Hold or Tap `Space` |
 | **Pause / Resume** | `Esc` |
+| **Mute / Unmute Audio** | `M` |
 | **Menu Navigation** | `Arrow Keys` / `W A S D` or Mouse Hover |
 | **Confirm / Select** | `Enter` or Left Mouse Click |
 | **Go Back** | `Esc` / `Backspace` or `< BACK` button |
@@ -95,9 +97,11 @@ computer_graph/
 ├── level.py                               # Reusable data-driven Lv 1-5 engine & shared helpers
 ├── boss.py                                # 3-phase Final Boss fight (reuses level.py helpers)
 ├── screens.py                             # Pause, Winner Banner, Game Over, Victory + 5x7 font
-├── Ugly_Bastards_Implementation_Guide.pdf # Full 8-page architecture & code walkthrough guide
+├── sound.py                               # Spooky-Goofy BGM loops, SFX loader & M-key mute
+├── Ugly_Bozos_Implementation_Guide.pdf    # Full 8-page architecture & code walkthrough guide
 └── assets/
     ├── CREDITS.txt                        # Full asset register & license attribution
+    ├── audio/                             # 26 original Spooky-Goofy BGM & SFX .wav files
     ├── aseprite/                          # Editable .aseprite source files
     ├── spritesheets/                      # Uniform-grid animation sheets (.png + .json)
     ├── front_views/                       # Single character/bullet/enemy front sprites
@@ -111,4 +115,4 @@ computer_graph/
 ## Credits & Documentation
 
 - **Artwork & Licenses:** See [`assets/CREDITS.txt`](assets/CREDITS.txt) for the complete register of original Aseprite sprites, tilesets, and UI assets.
-- **Technical Walkthrough:** See [`Ugly_Bastards_Implementation_Guide.pdf`](Ugly_Bastards_Implementation_Guide.pdf) for a page-by-page explanation of every file, function, and data structure.
+- **Technical Walkthrough:** See [`Ugly_Bozos_Implementation_Guide.pdf`](Ugly_Bozos_Implementation_Guide.pdf) for a page-by-page explanation of every file, function, and data structure.

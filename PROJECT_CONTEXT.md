@@ -217,7 +217,7 @@ my_game/
 ## 10. Locked Decisions & Open Design Items
 
 ### Decided & Implemented
-- [x] **Game Title & Tagline:** **"Ugly Bastards"** — *"Let's kill every ugliness in the world."*
+- [x] **Game Title & Tagline:** **"Ugly Bozos"** — *"Let's kill every ugliness in the world."*
 - [x] **Genre:** **2D Top-Down Shooter** (4-directional movement: up, down, left, right + shooting with collectible bullet power-ups).
 - [x] **Landing Page Design (Locked):** **Design 3 — Pixelated Midnight Pier** (`assets/landing_concepts/design_3_pixelated.png`) featuring Minecraft-style blocky pixel font, pixelated Aseprite buttons/panel (`assets/ui/`), ugly aliens + Purple Boss (no stickman on landing), and strictly **2 buttons only**: **`PLAY`** and **`CONTROLS`**.
 - [x] **Terrain Selection Screen:** Clicking **`PLAY`** routes to **`SELECT TERRAIN`** (`assets/landing_concepts/terrain_selection_concept.png`) with **3 pixelated swamp terrain choice cards** (`SUNKEN BAYOU`, `TOXIC MARSH`, `MIDNIGHT FEN`), Aseprite card frames (`assets/ui/card_*.png`), and a **`< BACK`** button.

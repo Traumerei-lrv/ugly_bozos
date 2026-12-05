@@ -10,13 +10,24 @@ License: Original Project Artwork (Team-owned / CC0 equivalent for class project
 Tool: Aseprite (local build)
 
 --------------------------------------------------------------------------------
-1. PLAYER CHARACTER (Black & White)
+1. PLAYABLE CHARACTERS (4 Heroes — Identical 128x256 8x4 Grid)
 --------------------------------------------------------------------------------
 - assets/aseprite/stickman.aseprite
 - assets/front_views/stickman_front.png             (32x32 single front view)
 - assets/spritesheets/stickman_sheet.png            (128x256, 4 cols x 8 rows of 32x32)
   Rows (0-7): walk_down, walk_up, walk_left, walk_right,
               shoot_down, shoot_up, shoot_left, shoot_right
+- assets/aseprite/hero_man.aseprite
+- assets/front_views/hero_man_front.png             (32x32 single front view)
+- assets/spritesheets/hero_man_sheet.png            (128x256, 4 cols x 8 rows of 32x32)
+- assets/aseprite/hero_char2.aseprite
+- assets/front_views/hero_char2_front.png           (32x32 single front view)
+- assets/spritesheets/hero_char2_sheet.png          (128x256, 4 cols x 8 rows of 32x32)
+- assets/aseprite/hero_char3.aseprite
+- assets/front_views/hero_char3_front.png           (32x32 single front view)
+- assets/spritesheets/hero_char3_sheet.png          (128x256, 4 cols x 8 rows of 32x32)
+  All 4 heroes share Rows (0-7): walk_down, walk_up, walk_left, walk_right,
+                                 shoot_down, shoot_up, shoot_left, shoot_right
   Author: Project Team (created in Aseprite)
   License: Original Artwork
 
@@ -36,14 +47,15 @@ Tool: Aseprite (local build)
   License: Original Artwork
 
 - assets/aseprite/powerups.aseprite
-- assets/spritesheets/powerups_sheet.png            (64x80, 4 cols x 5 rows of 16x16)
-  Rows (0-4): powerup_rapid, powerup_spread, powerup_laser, powerup_heavy, powerup_life
+- assets/spritesheets/powerups_sheet.png            (64x96, 4 cols x 6 rows of 16x16)
+  Rows (0-5): powerup_rapid, powerup_spread, powerup_laser, powerup_heavy, powerup_life, powerup_shield
 - Single Front Views (16x16):
   * assets/front_views/powerup_rapid_front.png
   * assets/front_views/powerup_spread_front.png
   * assets/front_views/powerup_laser_front.png
   * assets/front_views/powerup_heavy_front.png
   * assets/front_views/powerup_life_front.png
+  * assets/front_views/powerup_shield_front.png
   Author: Project Team (created in Aseprite)
   License: Original Artwork
 
@@ -137,7 +149,31 @@ Tool: Aseprite (local build)
   License: Original Artwork
 
 --------------------------------------------------------------------------------
-7. SOUND / MUSIC (To be added during development)
+7. SOUND & MUSIC — Spooky-Goofy Meme Swamp Audio (Original Synthesized .WAV)
 --------------------------------------------------------------------------------
-(Any future OpenGameArt SFX/music under CC0, OGA-BY, or CC-BY must be logged
-here with exact author, URL, and license.)
+All background music loops, stingers, and sound effects below are 100% ORIGINAL
+retro audio assets synthesized specifically for this project using Python stdlib
+(wave, math, struct, random) and played via pygame.mixer.
+
+- Background Music Tracks (Original .wav):
+  * assets/audio/bgm_menu_1.wav        ("Cursed Swamp Music Box" — Menu Track 1, 44.1 kHz stereo)
+  * assets/audio/bgm_menu_2.wav        ("Midnight Cathedral of the Bog" — Menu Track 2, 44.1 kHz stereo)
+  * assets/audio/bgm_menu_3.wav        ("Phantom Bayou Stalker" — Menu Track 3, 44.1 kHz stereo)
+  * assets/audio/bgm_level.wav         ("Bozo Bog Boogie" — Levels 1 to 5 combat)
+  * assets/audio/bgm_boss.wav          ("Overlord Grotesqua's Circus of Doom" — Boss)
+
+- Victory & Game Over Stingers:
+  * assets/audio/sfx_level_win.wav     (Bouncy victory jingle for Winner Banner)
+  * assets/audio/sfx_victory.wav       (Grand boss-clear fanfare)
+  * assets/audio/sfx_game_over.wav     (Comical descending sad-trombone sting)
+
+- UI, Weapons & Combat Sound Effects:
+  * assets/audio/sfx_menu_move.wav, sfx_menu_select.wav, sfx_locked.wav, sfx_pause.wav
+  * assets/audio/sfx_shoot_normal.wav, sfx_shoot_rapid.wav, sfx_shoot_spread.wav
+  * assets/audio/sfx_shoot_laser.wav, sfx_shoot_heavy.wav
+  * assets/audio/sfx_enemy_hit.wav, sfx_enemy_die.wav, sfx_player_hurt.wav
+  * assets/audio/sfx_powerup.wav, sfx_shield_up.wav, sfx_shield_block.wav, sfx_clear_all.wav
+  * assets/audio/sfx_boss_phase.wav, sfx_boss_defeat.wav
+
+  Author: Project Team (original synthesized audio)
+  License: Original Project Audio (Team-owned / CC0 equivalent for class project)

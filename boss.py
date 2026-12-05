@@ -1,5 +1,5 @@
 # boss.py
-# Final Boss Fight ("Overlord Grotesqua") for "Ugly Bastards".
+# Final Boss Fight ("Overlord Grotesqua") for "Ugly Bozos".
 # Unlocks only after Level 5. Features 3 phases, color shift, white hit flash,
 # a pygame.draw.rect health bar, mixed alien minions, and a 120-second timer.
 
@@ -9,6 +9,7 @@ import pygame
 import settings
 import level
 import screens
+import sound
 
 
 BOSS_AURA = None
@@ -71,10 +72,10 @@ def get_boss_phase(boss):
     return 3
 
 
-def create_boss_state(terrain_key, starting_score):
+def create_boss_state(terrain_key, starting_score, hero_key="stickman"):
     """Initialize a fresh 120-second Final Boss Fight state."""
     grid, obstacles = build_boss_grid()
-    player = level.create_player(settings.SCREEN_WIDTH // 2, settings.SCREEN_HEIGHT - 86)
+    player = level.create_player(settings.SCREEN_WIDTH // 2, settings.SCREEN_HEIGHT - 86, hero_key)
     player["facing"] = "up"
 
     boss = {
@@ -82,6 +83,7 @@ def create_boss_state(terrain_key, starting_score):
         "y": 232.0,
         "hp": settings.BOSS_MAX_HP,
         "max_hp": settings.BOSS_MAX_HP,
+        "phase": 1,
         "dir_x": 1.0,
         "attack_timer": 1.4,
         "attack_step": 0,
@@ -182,10 +184,11 @@ def fire_boss_pattern(boss, phase, player, enemy_bullets):
     boss["attack_step"] = boss["attack_step"] + 1
 
 
-def check_bullets_vs_boss(player_bullets, boss):
+def check_bullets_vs_boss(player_bullets, boss, sounds=None):
     """Check player bullets hitting Overlord Grotesqua and trigger white hit flash."""
     boss_rect = pygame.Rect(int(boss["x"] - 64), int(boss["y"] - 64), 128, 128)
     kept = []
+    boss_hit = False
 
     for b in player_bullets:
         b_rect = pygame.Rect(int(b["x"] - 10), int(b["y"] - 10), 20, 20)
@@ -194,16 +197,20 @@ def check_bullets_vs_boss(player_bullets, boss):
             if boss["hp"] < 0:
                 boss["hp"] = 0
             boss["hit_flash"] = 0.09  # White hit flash (Slide 9!)
+            boss_hit = True
             b["hit_ids"].append(-99)
             if b["pierce"]:
                 kept.append(b)
         else:
             kept.append(b)
 
+    if boss_hit:
+        sound.play_sfx(sounds, "enemy_hit")
+
     return kept
 
 
-def update_boss_fight(dt, state):
+def update_boss_fight(dt, state, sounds=None):
     """Update one frame of the 120s 3-Phase Boss Fight using dt.
 
     Returns 'victory', 'game_over', or None while fighting.
@@ -238,13 +245,16 @@ def update_boss_fight(dt, state):
         return "game_over"
 
     # Update player movement and shooting (reusing level.py functions!)
-    level.update_player(dt, player, state["obstacles"], [], False)
+    level.update_player(dt, player, state["obstacles"], [], False, sounds)
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
-        level.fire_player_weapon(player, state["player_bullets"])
+        level.fire_player_weapon(player, state["player_bullets"], sounds)
 
     # Determine Boss phase (1, 2, or 3) and speed/attack cadence
     phase = get_boss_phase(boss)
+    if phase > boss["phase"]:
+        boss["phase"] = phase
+        sound.play_sfx(sounds, "boss_phase")
     if phase == 1:
         boss_speed = settings.BOSS_SPEED_P1
         attack_gap = 1.85
@@ -280,7 +290,7 @@ def update_boss_fight(dt, state):
     p_rect = level.get_player_rect(player)
     boss_body = pygame.Rect(int(boss["x"] - 56), int(boss["y"] - 56), 112, 112)
     if p_rect.colliderect(boss_body):
-        level.damage_player(player)
+        level.damage_player(player, sounds)
 
     # Occasional mixed ugly alien helpers in Phase 2 & 3 (max 2 alive)
     if phase >= 2:
@@ -303,19 +313,19 @@ def update_boss_fight(dt, state):
 
     # Update bullets, minions, collisions, power-ups, and effects (reused!)
     state["player_bullets"] = level.update_player_bullets(dt, state["player_bullets"], state["obstacles"])
-    state["player_bullets"] = check_bullets_vs_boss(state["player_bullets"], boss)
+    state["player_bullets"] = check_bullets_vs_boss(state["player_bullets"], boss, sounds)
 
-    level.update_enemies(dt, state["minions"], player, state["obstacles"], state["enemy_bullets"])
-    state["enemy_bullets"] = level.update_enemy_bullets(dt, state["enemy_bullets"], state["obstacles"], player)
+    level.update_enemies(dt, state["minions"], player, state["obstacles"], state["enemy_bullets"], sounds)
+    state["enemy_bullets"] = level.update_enemy_bullets(dt, state["enemy_bullets"], state["obstacles"], player, sounds)
 
     p_bul, alive_m, gained = level.check_bullets_vs_enemies(
-        state["player_bullets"], state["minions"], state["powerups"], state["effects"]
+        state["player_bullets"], state["minions"], state["powerups"], state["effects"], sounds
     )
     state["player_bullets"] = p_bul
     state["minions"] = alive_m
     state["score"] = state["score"] + gained
 
-    state["powerups"] = level.update_powerups(dt, state["powerups"], player)
+    state["powerups"] = level.update_powerups(dt, state["powerups"], player, sounds)
     state["effects"] = level.update_effects(dt, state["effects"])
 
     # Check if Boss was defeated!
@@ -325,6 +335,8 @@ def update_boss_fight(dt, state):
         state["score"] = state["score"] + 1500
         state["enemy_bullets"] = []
         state["minions"] = []
+        sound.stop_music()
+        sound.play_sfx(sounds, "boss_defeat")
         return None
 
     # Check if player lost all lives
@@ -451,5 +463,5 @@ def draw_boss_fight(screen, assets, state):
     level.draw_hud(
         screen, assets, player["lives"], "FINAL BOSS", settings.COLOR_BOSS,
         "PHASE " + str(phase) + " / 3", timer_text, timer_color,
-        player["weapon"], weapon_pct, state["score"]
+        player["weapon"], weapon_pct, state["score"], player["shield_timer"] > 0.0
     )

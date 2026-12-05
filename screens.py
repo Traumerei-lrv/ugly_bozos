@@ -1,11 +1,12 @@
 # screens.py
-# Pixelated Pause, Winner Banner (Level Clear), Game Over, and Victory overlays for "Ugly Bastards",
+# Pixelated Pause, Winner Banner (Level Clear), Game Over, and Victory overlays for "Ugly Bozos",
 # plus a simple shared blocky pixel-text helper used by the HUD and modals.
 
 import math
 import os
 import pygame
 import settings
+import sound
 
 
 # Simple 5x7 blocky pixel font dictionary (Minecraft-style crisp square pixels)
@@ -361,7 +362,7 @@ def create_victory_overlay(score):
     )
 
 
-def handle_overlay_event(event, overlay):
+def handle_overlay_event(event, overlay, sounds=None):
     """Handle keyboard (Arrow/WASD/Enter/Esc) and mouse input on a modal overlay.
 
     Space is intentionally ignored here because Space fires bullets during gameplay,
@@ -374,9 +375,11 @@ def handle_overlay_event(event, overlay):
 
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_ESCAPE and overlay["mode"] == "pause":
+            sound.play_sfx(sounds, "pause")
             return "resume"
         elif overlay["mode"] == "level_clear":
             # Winner Banner has primary NEXT button on top (0) and 2 buttons below (1, 2)
+            old_sel = overlay["selected"]
             if event.key == pygame.K_UP or event.key == pygame.K_w:
                 if overlay["selected"] == 0:
                     overlay["selected"] = 1
@@ -398,26 +401,37 @@ def handle_overlay_event(event, overlay):
                 elif overlay["selected"] == 2:
                     overlay["selected"] = 1
             elif event.key == pygame.K_RETURN:
+                sound.play_sfx(sounds, "menu_select")
                 return overlay["buttons"][overlay["selected"]][1]
+            if overlay["selected"] != old_sel:
+                sound.play_sfx(sounds, "menu_move")
         else:
+            old_sel = overlay["selected"]
             if event.key == pygame.K_UP or event.key == pygame.K_w:
                 overlay["selected"] = (overlay["selected"] - 1) % count
             elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
                 overlay["selected"] = (overlay["selected"] + 1) % count
             elif event.key == pygame.K_RETURN:
+                sound.play_sfx(sounds, "menu_select")
                 return overlay["buttons"][overlay["selected"]][1]
+            if overlay["selected"] != old_sel:
+                sound.play_sfx(sounds, "menu_move")
 
     elif event.type == pygame.MOUSEMOTION:
+        old_sel = overlay["selected"]
         for idx in range(count):
             if overlay["button_rects"][idx].collidepoint(event.pos):
                 overlay["selected"] = idx
                 break
+        if overlay["selected"] != old_sel:
+            sound.play_sfx(sounds, "menu_move")
 
     elif event.type == pygame.MOUSEBUTTONDOWN:
         if event.button == 1:
             for idx in range(count):
                 if overlay["button_rects"][idx].collidepoint(event.pos):
                     overlay["selected"] = idx
+                    sound.play_sfx(sounds, "menu_select")
                     return overlay["buttons"][idx][1]
 
     return None

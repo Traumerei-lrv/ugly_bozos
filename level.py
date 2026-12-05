@@ -1,5 +1,5 @@
 # level.py
-# Reusable gameplay engine for Levels 1 to 5 of "Ugly Bastards".
+# Reusable gameplay engine for Levels 1 to 5 of "Ugly Bozos".
 # Also provides shared player, bullet, power-up, enemy, and HUD helpers reused by boss.py.
 
 import math
@@ -9,10 +9,11 @@ import pygame
 import settings
 import menu
 import screens
+import sound
 
 
 # Power-up types that drop randomly when ugly aliens are killed
-DROP_TYPES = ["rapid", "spread", "laser", "heavy", "life"]
+DROP_TYPES = ["rapid", "spread", "laser", "heavy", "life", "shield"]
 
 # Enemy stats by alien tier (1=Green Lv1 .. 5=Red Lv5)
 ENEMY_STATS = {
@@ -118,20 +119,26 @@ def load_gameplay_assets():
         "fen": menu.load_sheet_row(fen_path, 32, 32, 0, 6, settings.TILE_SCALE),
     }
 
-    # Stickman walk and shoot animations (4 directions x 4 frames, 64x64)
-    stick_path = os.path.join(settings.SPRITES_DIR, "stickman_sheet.png")
-    assets["stick_walk"] = {
-        "down":  menu.load_sheet_row(stick_path, 32, 32, 0, 4, 2),
-        "up":    menu.load_sheet_row(stick_path, 32, 32, 1, 4, 2),
-        "left":  menu.load_sheet_row(stick_path, 32, 32, 2, 4, 2),
-        "right": menu.load_sheet_row(stick_path, 32, 32, 3, 4, 2),
-    }
-    assets["stick_shoot"] = {
-        "down":  menu.load_sheet_row(stick_path, 32, 32, 4, 4, 2),
-        "up":    menu.load_sheet_row(stick_path, 32, 32, 5, 4, 2),
-        "left":  menu.load_sheet_row(stick_path, 32, 32, 6, 4, 2),
-        "right": menu.load_sheet_row(stick_path, 32, 32, 7, 4, 2),
-    }
+    # All 4 playable character walk and shoot animations (4 directions x 4 frames, 64x64)
+    assets["heroes"] = {}
+    for hero_key in settings.HERO_KEYS:
+        hero_path = os.path.join(settings.SPRITES_DIR, settings.HERO_DATA[hero_key]["sheet"])
+        assets["heroes"][hero_key] = {
+            "walk": {
+                "down":  menu.load_sheet_row(hero_path, 32, 32, 0, 4, 2),
+                "up":    menu.load_sheet_row(hero_path, 32, 32, 1, 4, 2),
+                "left":  menu.load_sheet_row(hero_path, 32, 32, 2, 4, 2),
+                "right": menu.load_sheet_row(hero_path, 32, 32, 3, 4, 2),
+            },
+            "shoot": {
+                "down":  menu.load_sheet_row(hero_path, 32, 32, 4, 4, 2),
+                "up":    menu.load_sheet_row(hero_path, 32, 32, 5, 4, 2),
+                "left":  menu.load_sheet_row(hero_path, 32, 32, 6, 4, 2),
+                "right": menu.load_sheet_row(hero_path, 32, 32, 7, 4, 2),
+            },
+        }
+    assets["stick_walk"] = assets["heroes"]["stickman"]["walk"]
+    assets["stick_shoot"] = assets["heroes"]["stickman"]["shoot"]
 
     # Player B&W bullet variations pre-rotated once for all 4 directions
     bul_path = os.path.join(settings.SPRITES_DIR, "bullets_sheet.png")
@@ -211,6 +218,33 @@ def load_gameplay_assets():
     pygame.draw.circle(pu_glow, (255, 255, 255, 52), (24, 24), 22)
     assets["pu_glow"] = pu_glow
 
+    pu_glow_shield = pygame.Surface((48, 48), pygame.SRCALPHA)
+    pygame.draw.circle(pu_glow_shield, (108, 238, 255, 72), (24, 24), 23)
+    pygame.draw.circle(pu_glow_shield, (220, 252, 255, 110), (24, 24), 19, 2)
+    assets["pu_glow_shield"] = pu_glow_shield
+
+    # Protective Shield energy dome sprites built ONCE (88x88 centered on Stickman)
+    shield_a = pygame.Surface((88, 88), pygame.SRCALPHA)
+    pygame.draw.circle(shield_a, (70, 215, 255, 42), (44, 44), 38)
+    pygame.draw.circle(shield_a, (108, 238, 255, 200), (44, 44), 38, 3)
+    pygame.draw.circle(shield_a, (235, 252, 255, 210), (44, 44), 35, 1)
+    pygame.draw.rect(shield_a, (240, 254, 255, 220), (24, 16, 12, 4))
+    pygame.draw.rect(shield_a, (240, 254, 255, 220), (18, 22, 6, 8))
+    assets["shield_bubble"] = shield_a
+
+    shield_b = pygame.Surface((88, 88), pygame.SRCALPHA)
+    pygame.draw.circle(shield_b, (108, 238, 255, 62), (44, 44), 40)
+    pygame.draw.circle(shield_b, (165, 248, 255, 225), (44, 44), 40, 3)
+    pygame.draw.circle(shield_b, (255, 255, 255, 220), (44, 44), 37, 1)
+    pygame.draw.rect(shield_b, (255, 255, 255, 235), (24, 14, 14, 4))
+    pygame.draw.rect(shield_b, (255, 255, 255, 235), (16, 20, 6, 10))
+    assets["shield_bubble_pulse"] = shield_b
+
+    shield_hit = pygame.Surface((88, 88), pygame.SRCALPHA)
+    pygame.draw.circle(shield_hit, (220, 252, 255, 115), (44, 44), 41)
+    pygame.draw.circle(shield_hit, (255, 255, 255, 250), (44, 44), 41, 4)
+    assets["shield_bubble_flash"] = shield_hit
+
     toxic_warn = pygame.Surface((settings.TILE_SIZE, settings.TILE_SIZE), pygame.SRCALPHA)
     toxic_warn.fill((255, 220, 60, 75))
     pygame.draw.rect(toxic_warn, (255, 240, 120, 210), (2, 2, settings.TILE_SIZE - 4, settings.TILE_SIZE - 4), 3)
@@ -224,15 +258,18 @@ def load_gameplay_assets():
     return assets
 
 
-def create_player(start_x, start_y):
-    """Create the Stickman player dictionary."""
+def create_player(start_x, start_y, hero_key="stickman"):
+    """Create the playable character dictionary."""
     player = {
+        "hero_key": hero_key,
         "x": float(start_x),
         "y": float(start_y),
         "facing": "right",
         "moving": False,
         "lives": settings.PLAYER_MAX_LIVES,
         "invuln_timer": 0.0,
+        "shield_timer": 0.0,
+        "shield_flash": 0.0,
         "weapon": "normal",
         "weapon_timer": 0.0,
         "fire_cooldown": 0.0,
@@ -250,19 +287,33 @@ def get_player_rect(player):
     return pygame.Rect(int(player["x"] - w // 2), int(player["y"] - h // 2), w, h)
 
 
-def damage_player(player):
-    """Apply 1 heart of damage if the Stickman is not invulnerable."""
+def damage_player(player, sounds=None):
+    """Apply 1 heart of damage unless Stickman is shielded or briefly invulnerable."""
+    if player["shield_timer"] > 0.0:
+        # Shield makes Stickman completely immune to all attacks!
+        if player["shield_flash"] <= 0.0:
+            player["shield_flash"] = 0.20
+            sound.play_sfx(sounds, "shield_block")
+        return False
+
     if player["invuln_timer"] <= 0.0 and player["lives"] > 0:
         player["lives"] = player["lives"] - 1
         player["invuln_timer"] = settings.PLAYER_INVULN_TIME
+        sound.play_sfx(sounds, "player_hurt")
         return True
     return False
 
 
-def update_player(dt, player, obstacles, bog_rects, toxic_active):
+def update_player(dt, player, obstacles, bog_rects, toxic_active, sounds=None):
     """Update Stickman held-key 4-dir movement, screen limits, obstacles, and timers (Lesson 2)."""
     if player["invuln_timer"] > 0.0:
         player["invuln_timer"] = max(0.0, player["invuln_timer"] - dt)
+
+    if player["shield_timer"] > 0.0:
+        player["shield_timer"] = max(0.0, player["shield_timer"] - dt)
+
+    if player["shield_flash"] > 0.0:
+        player["shield_flash"] = max(0.0, player["shield_flash"] - dt)
 
     if player["fire_cooldown"] > 0.0:
         player["fire_cooldown"] = max(0.0, player["fire_cooldown"] - dt)
@@ -319,7 +370,7 @@ def update_player(dt, player, obstacles, bog_rects, toxic_active):
     if in_bog:
         speed = speed * settings.PLAYER_BOG_MULTIPLIER
         if toxic_active:
-            damage_player(player)
+            damage_player(player, sounds)
 
     # Move X first and resolve solid obstacle collisions
     old_x = player["x"]
@@ -369,7 +420,7 @@ def update_player(dt, player, obstacles, bog_rects, toxic_active):
         player["anim_timer"] = 0.0
 
 
-def fire_player_weapon(player, player_bullets):
+def fire_player_weapon(player, player_bullets, sounds=None):
     """Fire the Stickman's current B&W bullet variation if cooldown is ready."""
     if player["fire_cooldown"] > 0.0:
         return
@@ -378,6 +429,7 @@ def fire_player_weapon(player, player_bullets):
     stats = settings.WEAPON_STATS[weapon_key]
     player["fire_cooldown"] = stats["cooldown"]
     player["shoot_anim_timer"] = settings.SHOOT_ANIM_TIME
+    sound.play_sfx(sounds, "shoot_" + weapon_key)
 
     facing = player["facing"]
     dir_x = 0.0
@@ -477,7 +529,7 @@ def update_player_bullets(dt, player_bullets, obstacles):
     return kept
 
 
-def update_enemy_bullets(dt, enemy_bullets, obstacles, player):
+def update_enemy_bullets(dt, enemy_bullets, obstacles, player, sounds=None):
     """Move enemy projectiles using dt and check hits against obstacles and player."""
     p_rect = get_player_rect(player)
     kept = []
@@ -503,7 +555,7 @@ def update_enemy_bullets(dt, enemy_bullets, obstacles, player):
             continue
 
         if eb_rect.colliderect(p_rect):
-            damage_player(player)
+            damage_player(player, sounds)
             continue
 
         kept.append(eb)
@@ -524,7 +576,7 @@ def drop_powerup(x, y, powerups):
     powerups.append(item)
 
 
-def update_powerups(dt, powerups, player):
+def update_powerups(dt, powerups, player, sounds=None):
     """Update floating power-ups and apply effects when collected by Stickman."""
     p_rect = get_player_rect(player)
     kept = []
@@ -535,10 +587,16 @@ def update_powerups(dt, powerups, player):
 
         item_rect = pygame.Rect(int(item["x"] - 16), int(item["y"] - 16), 32, 32)
         if p_rect.colliderect(item_rect):
-            if item["kind"] == "life":
+            if item["kind"] == "shield":
+                player["shield_timer"] = settings.SHIELD_DURATION
+                player["shield_flash"] = 0.18
+                sound.play_sfx(sounds, "shield_up")
+            elif item["kind"] == "life":
+                sound.play_sfx(sounds, "powerup")
                 if player["lives"] < settings.PLAYER_MAX_LIVES:
                     player["lives"] = player["lives"] + 1
             else:
+                sound.play_sfx(sounds, "powerup")
                 player["weapon"] = item["kind"]
                 player["weapon_timer"] = settings.POWERUP_DURATION
             continue
@@ -646,11 +704,11 @@ def pick_random_spawn_pos(player, obstacles):
     return -34, settings.ARENA_TOP + settings.ARENA_HEIGHT // 2
 
 
-def create_level_state(level_num, terrain_key):
+def create_level_state(level_num, terrain_key, hero_key="stickman"):
     """Initialize a fresh playable level state for Levels 1 to 5."""
     cfg = LEVEL_DATA[level_num]
     grid, obstacles, bog_rects = build_level_grid(level_num)
-    player = create_player(160, settings.ARENA_TOP + settings.ARENA_HEIGHT // 2)
+    player = create_player(160, settings.ARENA_TOP + settings.ARENA_HEIGHT // 2, hero_key)
 
     state = {
         "level_num": level_num,
@@ -693,7 +751,7 @@ def create_level_state(level_num, terrain_key):
     return state
 
 
-def update_enemies(dt, enemies, player, obstacles, enemy_bullets):
+def update_enemies(dt, enemies, player, obstacles, enemy_bullets, sounds=None):
     """Move all ugly aliens toward/around Stickman and fire ranged attacks."""
     p_rect = get_player_rect(player)
 
@@ -775,7 +833,7 @@ def update_enemies(dt, enemies, player, obstacles, enemy_bullets):
 
         # Contact damage with player
         if e_rect.colliderect(p_rect):
-            damage_player(player)
+            damage_player(player, sounds)
 
         # Ranged shooting only once the enemy has entered the visible terrain
         if e["shoots"] and e["entered"]:
@@ -799,10 +857,11 @@ def update_enemies(dt, enemies, player, obstacles, enemy_bullets):
                     })
 
 
-def check_bullets_vs_enemies(player_bullets, enemies, powerups, effects):
+def check_bullets_vs_enemies(player_bullets, enemies, powerups, effects, sounds=None):
     """Resolve bullet collisions against aliens, drop power-ups, and return score gained."""
     score_gained = 0
     kept_bullets = []
+    any_hit = False
 
     for b in player_bullets:
         b_rect = pygame.Rect(int(b["x"] - 10), int(b["y"] - 10), 20, 20)
@@ -819,6 +878,7 @@ def check_bullets_vs_enemies(player_bullets, enemies, powerups, effects):
                 e["hp"] = e["hp"] - b["damage"]
                 e["hit_flash"] = 0.09
                 b["hit_ids"].append(e["id"])
+                any_hit = True
                 if not b["pierce"]:
                     consumed = True
                     break
@@ -827,8 +887,10 @@ def check_bullets_vs_enemies(player_bullets, enemies, powerups, effects):
             kept_bullets.append(b)
 
     alive_enemies = []
+    any_kill = False
     for e in enemies:
         if e["hp"] <= 0:
+            any_kill = True
             stats = ENEMY_STATS[e["tier"]]
             score_gained = score_gained + stats["score"]
             effects.append({"x": e["x"], "y": e["y"], "tier": e["tier"], "timer": 0.24})
@@ -836,6 +898,11 @@ def check_bullets_vs_enemies(player_bullets, enemies, powerups, effects):
                 drop_powerup(e["x"], e["y"], powerups)
         else:
             alive_enemies.append(e)
+
+    if any_kill:
+        sound.play_sfx(sounds, "enemy_die")
+    elif any_hit:
+        sound.play_sfx(sounds, "enemy_hit")
 
     return kept_bullets, alive_enemies, score_gained
 
@@ -850,7 +917,7 @@ def update_effects(dt, effects):
     return kept
 
 
-def update_level(dt, state):
+def update_level(dt, state, sounds=None):
     """Update one full frame of Level 1-5 gameplay using dt.
 
     Returns 'game_over', 'level_clear', or None while playing.
@@ -882,40 +949,41 @@ def update_level(dt, state):
 
     # Update player movement and shooting
     is_toxic_now = (state["toxic_state"] == "active")
-    update_player(dt, player, state["obstacles"], state["bog_rects"], is_toxic_now)
+    update_player(dt, player, state["obstacles"], state["bog_rects"], is_toxic_now, sounds)
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
-        fire_player_weapon(player, state["player_bullets"])
+        fire_player_weapon(player, state["player_bullets"], sounds)
 
     # Countdown seconds timer; while > 0s, enemies enter from outside the terrain edges!
     if state["time_left"] > 0.0:
         state["time_left"] = state["time_left"] - dt
-        if state["time_left"] < 0.0:
+        if state["time_left"] <= 0.0:
             state["time_left"] = 0.0
-
-        state["spawn_timer"] = state["spawn_timer"] - dt
-        if state["spawn_timer"] <= 0.0 and len(state["enemies"]) < state["max_alive"]:
-            state["spawn_timer"] = state["spawn_interval"]
-            sx, sy = pick_random_spawn_pos(player, state["obstacles"])
-            tier = random.choice(state["pool"])
-            new_e = create_enemy(tier, sx, sy, state["next_enemy_id"])
-            state["next_enemy_id"] = state["next_enemy_id"] + 1
-            state["enemies"].append(new_e)
+            sound.play_sfx(sounds, "clear_all")
+        else:
+            state["spawn_timer"] = state["spawn_timer"] - dt
+            if state["spawn_timer"] <= 0.0 and len(state["enemies"]) < state["max_alive"]:
+                state["spawn_timer"] = state["spawn_interval"]
+                sx, sy = pick_random_spawn_pos(player, state["obstacles"])
+                tier = random.choice(state["pool"])
+                new_e = create_enemy(tier, sx, sy, state["next_enemy_id"])
+                state["next_enemy_id"] = state["next_enemy_id"] + 1
+                state["enemies"].append(new_e)
 
     # Update bullets, enemies, collisions, power-ups, and death pops
     state["player_bullets"] = update_player_bullets(dt, state["player_bullets"], state["obstacles"])
-    update_enemies(dt, state["enemies"], player, state["obstacles"], state["enemy_bullets"])
-    state["enemy_bullets"] = update_enemy_bullets(dt, state["enemy_bullets"], state["obstacles"], player)
+    update_enemies(dt, state["enemies"], player, state["obstacles"], state["enemy_bullets"], sounds)
+    state["enemy_bullets"] = update_enemy_bullets(dt, state["enemy_bullets"], state["obstacles"], player, sounds)
 
     p_bullets, alive_enemies, gained = check_bullets_vs_enemies(
-        state["player_bullets"], state["enemies"], state["powerups"], state["effects"]
+        state["player_bullets"], state["enemies"], state["powerups"], state["effects"], sounds
     )
     state["player_bullets"] = p_bullets
     state["enemies"] = alive_enemies
     state["score"] = state["score"] + gained
 
-    state["powerups"] = update_powerups(dt, state["powerups"], player)
+    state["powerups"] = update_powerups(dt, state["powerups"], player, sounds)
     state["effects"] = update_effects(dt, state["effects"])
 
     # Check Lose condition (lost all lives)
@@ -953,21 +1021,46 @@ def draw_arena_tiles(screen, tiles, grid, water_frame, bog_rects, toxic_state, a
 
 
 def draw_player(screen, assets, player):
-    """Draw the animated B&W Stickman (blinks briefly while invulnerable)."""
-    if player["invuln_timer"] > 0.0:
-        if int(player["invuln_timer"] * 16) % 2 == 0:
-            return
+    """Draw the chosen animated hero character and active protective Shield energy dome."""
+    skip_body = (player["invuln_timer"] > 0.0 and int(player["invuln_timer"] * 16) % 2 == 0)
 
-    facing = player["facing"]
-    frame_i = player["anim_frame"]
-    if player["shoot_anim_timer"] > 0.0:
-        sprite = assets["stick_shoot"][facing][frame_i]
-    else:
-        sprite = assets["stick_walk"][facing][frame_i]
+    if not skip_body:
+        facing = player["facing"]
+        frame_i = player["anim_frame"]
+        hero_key = player["hero_key"]
+        if hero_key in assets["heroes"]:
+            hero_art = assets["heroes"][hero_key]
+        else:
+            hero_art = assets["heroes"]["stickman"]
+        if player["shoot_anim_timer"] > 0.0:
+            sprite = hero_art["shoot"][facing][frame_i]
+        else:
+            sprite = hero_art["walk"][facing][frame_i]
 
-    draw_x = int(player["x"] - sprite.get_width() // 2)
-    draw_y = int(player["y"] - sprite.get_height() // 2)
-    screen.blit(sprite, (draw_x, draw_y))
+        draw_x = int(player["x"] - sprite.get_width() // 2)
+        draw_y = int(player["y"] - sprite.get_height() // 2)
+        screen.blit(sprite, (draw_x, draw_y))
+
+    # Draw glowing cyan-white Shield bubble + remaining immunity bar when shielded
+    if player["shield_timer"] > 0.0:
+        show_dome = (player["shield_timer"] >= 2.0) or (int(player["shield_timer"] * 12) % 2 == 0)
+        if show_dome:
+            if player["shield_flash"] > 0.0:
+                dome = assets["shield_bubble_flash"]
+            elif int(player["shield_timer"] * 5) % 2 == 0:
+                dome = assets["shield_bubble"]
+            else:
+                dome = assets["shield_bubble_pulse"]
+            screen.blit(dome, (int(player["x"] - 44), int(player["y"] - 44)))
+
+        bar_w = 44
+        bx = int(player["x"] - bar_w // 2)
+        by = int(player["y"] - 48)
+        pygame.draw.rect(screen, settings.COLOR_BLACK, (bx, by, bar_w, 6))
+        ratio = player["shield_timer"] / settings.SHIELD_DURATION
+        fill_w = int((bar_w - 2) * ratio)
+        if fill_w > 0:
+            pygame.draw.rect(screen, settings.COLOR_SHIELD, (bx + 1, by + 1, fill_w, 4))
 
 
 def draw_enemy_unit(screen, assets, enemy, anim_frame):
@@ -1002,7 +1095,10 @@ def draw_projectiles_and_powerups(screen, assets, player_bullets, enemy_bullets,
         # Blink in final 2.5 seconds before disappearing
         if item["timer"] < 2.5 and int(item["timer"] * 10) % 2 == 0:
             continue
-        screen.blit(assets["pu_glow"], (int(item["x"] - 24), int(item["y"] - 24)))
+        if item["kind"] == "shield":
+            screen.blit(assets["pu_glow_shield"], (int(item["x"] - 24), int(item["y"] - 24)))
+        else:
+            screen.blit(assets["pu_glow"], (int(item["x"] - 24), int(item["y"] - 24)))
         pu_img = assets["powerups"][item["kind"]][anim_frame]
         screen.blit(pu_img, (int(item["x"] - 16), int(item["y"] - 16)))
 
@@ -1028,7 +1124,7 @@ def draw_effects(screen, assets, effects):
 
 def draw_hud(
     screen, assets, lives, level_label, level_color, sub_status,
-    timer_text, timer_color, weapon_key, weapon_pct, score
+    timer_text, timer_color, weapon_key, weapon_pct, score, shield_active=False
 ):
     """Draw the crisp 56px pixelated Top HUD Bar matching our approved design."""
     bar_h = settings.HUD_HEIGHT
@@ -1037,7 +1133,10 @@ def draw_hud(
     pygame.draw.line(screen, settings.COLOR_BLACK, (0, bar_h - 2), (settings.SCREEN_WIDTH, bar_h - 2), 2)
     pygame.draw.line(screen, settings.COLOR_HUD_LINE, (0, bar_h - 4), (settings.SCREEN_WIDTH, bar_h - 4), 2)
 
-    # 1. Lives (B&W pixel hearts)
+    # 1. Lives (B&W pixel hearts — glowing cyan border while Shield immunity is active!)
+    if shield_active:
+        pygame.draw.rect(screen, (20, 44, 62), (7, 7, 108, 38))
+        pygame.draw.rect(screen, settings.COLOR_SHIELD, (7, 7, 108, 38), 2)
     for i in range(settings.PLAYER_MAX_LIVES):
         if i < lives:
             heart_img = assets["heart_full"]
@@ -1153,5 +1252,6 @@ def draw_level(screen, assets, state):
 
     draw_hud(
         screen, assets, player["lives"], state["label"], state["color"],
-        sub_status, timer_text, timer_color, player["weapon"], weapon_pct, state["score"]
+        sub_status, timer_text, timer_color, player["weapon"], weapon_pct, state["score"],
+        player["shield_timer"] > 0.0
     )

@@ -1,5 +1,5 @@
 # menu.py
-# Landing page (Main Menu), Controls screen, and Terrain Selection screen for "Ugly Bastards".
+# Landing page (Main Menu), Controls screen, and Terrain Selection screen for "Ugly Bozos".
 # Uses Lesson 1 drawing, Lesson 2 keyboard/mouse controls + dt,
 # and Lesson 3 os.path asset loading, tiling, rotate/flip, and sprite sheet animation.
 
@@ -7,6 +7,8 @@ import math
 import os
 import pygame
 import settings
+import screens
+import sound
 
 
 # Firefly starting positions on the Landing Page (x, y, phase offset)
@@ -121,6 +123,73 @@ def make_shadow_surface(width, height, alpha):
     return shadow
 
 
+def build_hero_stage_surface(tiles, width, height, selected):
+    """Pre-build one mini swamp boardwalk stage portrait background (Lesson 3)."""
+    stage = pygame.Surface((width, height))
+    for r in range(4):
+        for c in range(5):
+            tx = c * settings.TILE_SIZE - 16
+            ty = r * settings.TILE_SIZE - 18
+            if r == 2:
+                tile = tiles[4]
+            elif (r + c) % 3 == 0:
+                tile = tiles[1]
+            else:
+                tile = tiles[0]
+            stage.blit(tile, (tx, ty))
+
+    if not selected:
+        dim = pygame.Surface((width, height), pygame.SRCALPHA)
+        dim.fill((12, 16, 28, 105))
+        stage.blit(dim, (0, 0))
+    else:
+        glow = pygame.Surface((width, height), pygame.SRCALPHA)
+        r_max = int(min(width, height) * 0.44)
+        pygame.draw.circle(glow, (206, 152, 255, 22), (width // 2, height // 2), r_max)
+        pygame.draw.circle(glow, (235, 210, 255, 22), (width // 2, height // 2), int(r_max * 0.68))
+        stage.blit(glow, (0, 0))
+
+    border_col = (180, 140, 230) if selected else (18, 22, 36)
+    pygame.draw.rect(stage, border_col, (0, 0, width, height), 2)
+    return stage.convert()
+
+
+def build_hero_card_surface(width, height, selected):
+    """Pre-build the crisp Design 1 card frame + SELECT pill once before the loop."""
+    card = pygame.Surface((width, height))
+    rect = pygame.Rect(0, 0, width, height)
+
+    if selected:
+        pygame.draw.rect(card, (24, 24, 46), rect)
+        pygame.draw.rect(card, (206, 148, 255), rect, 4)
+        pygame.draw.rect(card, (255, 255, 255), rect.inflate(-4, -4), 2)
+    else:
+        pygame.draw.rect(card, (28, 34, 52), rect)
+        pygame.draw.rect(card, (66, 76, 104), rect, 2)
+        pygame.draw.rect(card, (16, 20, 34), rect.inflate(-4, -4), 2)
+
+    pill = pygame.Rect(18, height - 50, width - 36, 36)
+    if selected:
+        pygame.draw.rect(card, (252, 250, 255), pill)
+        pygame.draw.rect(card, (192, 138, 255), pill, 3)
+        pygame.draw.rect(card, (226, 212, 255), pill.inflate(-6, -6), 1)
+        lbl = screens.render_pixel_text("SELECT", 2, (24, 22, 46), (220, 212, 245))
+        tx = pill.centerx - lbl.get_width() // 2 + 6
+        ty = pill.centery - lbl.get_height() // 2
+        px = tx - 14
+        py = pill.centery
+        pygame.draw.polygon(card, (24, 22, 46), [(px, py - 6), (px, py + 6), (px + 7, py)])
+        card.blit(lbl, (tx, ty))
+    else:
+        pygame.draw.rect(card, (44, 52, 74), pill)
+        pygame.draw.rect(card, (78, 90, 122), pill, 2)
+        pygame.draw.line(card, (26, 30, 46), (pill.left + 2, pill.bottom - 2), (pill.right - 2, pill.bottom - 2), 2)
+        lbl = screens.render_pixel_text("SELECT", 2, (212, 222, 242), (18, 22, 36))
+        card.blit(lbl, (pill.centerx - lbl.get_width() // 2, pill.centery - lbl.get_height() // 2))
+
+    return card.convert()
+
+
 def build_terrain_preview_frames(tiles):
     """Pre-build 2 rippling 240x174 mini-map preview surfaces for one terrain."""
     preview_w = 240
@@ -231,7 +300,7 @@ def load_landing_assets():
     assets["ctrl_bullet_normal"] = load_sheet_row(bullets_path, 16, 16, 0, 4, 2, -90)
 
     powerup_rows = []
-    for row_index in range(5):
+    for row_index in range(6):
         powerup_rows.append(load_sheet_row(powerups_path, 16, 16, row_index, 4, 2))
     assets["ctrl_powerups"] = powerup_rows
 
@@ -319,6 +388,41 @@ def load_landing_assets():
         load_sheet_row(boss_path, 64, 64, 0, 4, 1),  # Final Boss: Purple
     ]
 
+    # ---------------- CHARACTER SELECTION ASSETS (Design 1: 4 Classic Cards) ----------------
+    assets["title_character"] = screens.render_3d_pixel_text(
+        "SELECT CHARACTER",
+        5,
+        (252, 252, 255),
+        (216, 210, 246),
+        (146, 126, 204),
+        (68, 52, 114),
+        (14, 12, 26),
+    )
+    assets["char_subtitle"] = screens.render_pixel_text("CHOOSE YOUR BOZO HUNTER", 2, (242, 212, 128))
+    assets["char_card_selected"] = build_hero_card_surface(200, 344, True)
+    assets["char_card_normal"] = build_hero_card_surface(200, 344, False)
+    assets["char_card_shadow"] = make_shadow_surface(200, 344, 185)
+
+    feet_shadow = pygame.Surface((68, 18), pygame.SRCALPHA)
+    pygame.draw.ellipse(feet_shadow, (0, 0, 0, 125), (0, 0, 68, 18))
+    assets["char_feet_shadow"] = feet_shadow
+
+    assets["char_stages_sel"] = {
+        "bayou": build_hero_stage_surface(assets["tiles_bayou"], 176, 168, True),
+        "fen": build_hero_stage_surface(assets["tiles_fen"], 176, 168, True),
+    }
+    assets["char_stages_dim"] = {
+        "bayou": build_hero_stage_surface(assets["tiles_bayou"], 176, 168, False),
+        "fen": build_hero_stage_surface(assets["tiles_fen"], 176, 168, False),
+    }
+
+    assets["char_walk_4x"] = {}
+    assets["char_icon_1x"] = {}
+    for hero_key in settings.HERO_KEYS:
+        hero_sheet = os.path.join(settings.SPRITES_DIR, settings.HERO_DATA[hero_key]["sheet"])
+        assets["char_walk_4x"][hero_key] = load_sheet_row(hero_sheet, 32, 32, 0, 4, 4)
+        assets["char_icon_1x"][hero_key] = load_sheet_row(hero_sheet, 32, 32, 0, 1, 1)[0]
+
     return assets
 
 
@@ -339,6 +443,19 @@ def create_landing_state(assets):
     back_rect = assets["btn_back_selected"].get_rect()
     back_rect.centerx = settings.SCREEN_WIDTH // 2
     back_rect.top = 522
+
+    # 4 evenly spaced Character Selection card rectangles (Design 1: 4 Classic Cards)
+    char_w = 200
+    char_h = 344
+    char_gap = 20
+    char_total_w = char_w * 4 + char_gap * 3
+    char_start_x = (settings.SCREEN_WIDTH - char_total_w) // 2
+    char_base_y = 154
+
+    char_card_rects = []
+    for idx in range(4):
+        rect = pygame.Rect(char_start_x + idx * (char_w + char_gap), char_base_y, char_w, char_h)
+        char_card_rects.append(rect)
 
     # 3 evenly spaced Terrain Selection card rectangles
     card_w = assets["terrain_cards_selected"][0].get_width()
@@ -379,6 +496,9 @@ def create_landing_state(assets):
 
     state = {
         "selected": 0,              # Landing Page: 0 = PLAY, 1 = CONTROLS
+        "hero_index": 0,            # Character Select: 0..3 (Stickman + Rene's squad)
+        "hero_focus_back": False,
+        "chosen_hero": "stickman",  # Saved playable character key
         "terrain_index": 0,         # Terrain Select: 0 = bayou, 1 = marsh, 2 = fen
         "terrain_focus_back": False,
         "chosen_terrain": "bayou",  # Saved terrain key for gameplay levels
@@ -396,6 +516,7 @@ def create_landing_state(assets):
         "play_rect": play_rect,
         "controls_rect": controls_rect,
         "back_rect": back_rect,
+        "char_card_rects": char_card_rects,
         "terrain_card_rects": terrain_card_rects,
         "terrain_back_rect": terrain_back_rect,
         "level_card_rects": level_card_rects,
@@ -403,7 +524,7 @@ def create_landing_state(assets):
     return state
 
 
-def handle_landing_event(event, state):
+def handle_landing_event(event, state, sounds=None):
     """Handle one-time keyboard and mouse input on the Landing Page.
 
     Returns the next screen name ('terrain_select' or 'controls'), or None.
@@ -411,35 +532,114 @@ def handle_landing_event(event, state):
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_UP or event.key == pygame.K_w:
             state["selected"] = (state["selected"] - 1) % 2
+            sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
             state["selected"] = (state["selected"] + 1) % 2
+            sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
+            sound.play_sfx(sounds, "menu_select")
             if state["selected"] == 0:
-                state["terrain_focus_back"] = False
-                return "terrain_select"
+                state["hero_focus_back"] = False
+                return "character_select"
             else:
                 return "controls"
 
     elif event.type == pygame.MOUSEMOTION:
+        old_sel = state["selected"]
         if state["play_rect"].collidepoint(event.pos):
             state["selected"] = 0
         elif state["controls_rect"].collidepoint(event.pos):
             state["selected"] = 1
+        if state["selected"] != old_sel:
+            sound.play_sfx(sounds, "menu_move")
 
     elif event.type == pygame.MOUSEBUTTONDOWN:
         if event.button == 1:
             if state["play_rect"].collidepoint(event.pos):
                 state["selected"] = 0
-                state["terrain_focus_back"] = False
-                return "terrain_select"
+                state["hero_focus_back"] = False
+                sound.play_sfx(sounds, "menu_select")
+                return "character_select"
             elif state["controls_rect"].collidepoint(event.pos):
                 state["selected"] = 1
+                sound.play_sfx(sounds, "menu_select")
                 return "controls"
 
     return None
 
 
-def handle_controls_event(event, state):
+def handle_character_event(event, state, sounds=None):
+    """Handle keyboard and mouse input on the Character Selection screen.
+
+    Returns 'terrain_select' when a character is chosen, 'landing' on Back/Esc, or None.
+    """
+    card_rects = state["char_card_rects"]
+    back_rect = state["terrain_back_rect"]
+    total = len(settings.HERO_KEYS)
+
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_LEFT or event.key == pygame.K_a:
+            state["hero_focus_back"] = False
+            state["hero_index"] = (state["hero_index"] - 1) % total
+            sound.play_sfx(sounds, "menu_move")
+        elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
+            state["hero_focus_back"] = False
+            state["hero_index"] = (state["hero_index"] + 1) % total
+            sound.play_sfx(sounds, "menu_move")
+        elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
+            if not state["hero_focus_back"]:
+                state["hero_focus_back"] = True
+                sound.play_sfx(sounds, "menu_move")
+        elif event.key == pygame.K_UP or event.key == pygame.K_w:
+            if state["hero_focus_back"]:
+                state["hero_focus_back"] = False
+                sound.play_sfx(sounds, "menu_move")
+        elif event.key == pygame.K_ESCAPE or event.key == pygame.K_BACKSPACE:
+            sound.play_sfx(sounds, "menu_select")
+            return "landing"
+        elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
+            sound.play_sfx(sounds, "menu_select")
+            if state["hero_focus_back"]:
+                return "landing"
+            else:
+                state["chosen_hero"] = settings.HERO_KEYS[state["hero_index"]]
+                state["terrain_focus_back"] = False
+                return "terrain_select"
+
+    elif event.type == pygame.MOUSEMOTION:
+        old_idx = state["hero_index"]
+        old_back = state["hero_focus_back"]
+        if back_rect.collidepoint(event.pos):
+            state["hero_focus_back"] = True
+        else:
+            for idx in range(total):
+                hover_rect = card_rects[idx].move(0, -10)
+                if card_rects[idx].collidepoint(event.pos) or hover_rect.collidepoint(event.pos):
+                    state["hero_index"] = idx
+                    state["hero_focus_back"] = False
+                    break
+        if state["hero_index"] != old_idx or state["hero_focus_back"] != old_back:
+            sound.play_sfx(sounds, "menu_move")
+
+    elif event.type == pygame.MOUSEBUTTONDOWN:
+        if event.button == 1:
+            if back_rect.collidepoint(event.pos):
+                sound.play_sfx(sounds, "menu_select")
+                return "landing"
+            for idx in range(total):
+                hover_rect = card_rects[idx].move(0, -10)
+                if card_rects[idx].collidepoint(event.pos) or hover_rect.collidepoint(event.pos):
+                    state["hero_index"] = idx
+                    state["hero_focus_back"] = False
+                    state["chosen_hero"] = settings.HERO_KEYS[idx]
+                    state["terrain_focus_back"] = False
+                    sound.play_sfx(sounds, "menu_select")
+                    return "terrain_select"
+
+    return None
+
+
+def handle_controls_event(event, state, sounds=None):
     """Handle keyboard and mouse input on the Controls screen.
 
     Returns 'landing' when the user presses Back/Esc/Enter or clicks < BACK.
@@ -451,17 +651,19 @@ def handle_controls_event(event, state):
             or event.key == pygame.K_SPACE
             or event.key == pygame.K_BACKSPACE
         ):
+            sound.play_sfx(sounds, "menu_select")
             return "landing"
 
     elif event.type == pygame.MOUSEBUTTONDOWN:
         if event.button == 1:
             if state["back_rect"].collidepoint(event.pos):
+                sound.play_sfx(sounds, "menu_select")
                 return "landing"
 
     return None
 
 
-def handle_terrain_event(event, state):
+def handle_terrain_event(event, state, sounds=None):
     """Handle keyboard and mouse input on the Terrain Selection screen.
 
     Returns 'level_select' when a terrain is chosen, 'landing' on Back/Esc, or None.
@@ -473,24 +675,36 @@ def handle_terrain_event(event, state):
         if event.key == pygame.K_LEFT or event.key == pygame.K_a:
             state["terrain_focus_back"] = False
             state["terrain_index"] = (state["terrain_index"] - 1) % 3
+            sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
             state["terrain_focus_back"] = False
             state["terrain_index"] = (state["terrain_index"] + 1) % 3
+            sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
-            state["terrain_focus_back"] = True
+            if not state["terrain_focus_back"]:
+                state["terrain_focus_back"] = True
+                sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_UP or event.key == pygame.K_w:
-            state["terrain_focus_back"] = False
-        elif event.key == pygame.K_ESCAPE or event.key == pygame.K_BACKSPACE:
-            return "landing"
-        elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
             if state["terrain_focus_back"]:
-                return "landing"
+                state["terrain_focus_back"] = False
+                sound.play_sfx(sounds, "menu_move")
+        elif event.key == pygame.K_ESCAPE or event.key == pygame.K_BACKSPACE:
+            sound.play_sfx(sounds, "menu_select")
+            state["hero_focus_back"] = False
+            return "character_select"
+        elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
+            sound.play_sfx(sounds, "menu_select")
+            if state["terrain_focus_back"]:
+                state["hero_focus_back"] = False
+                return "character_select"
             else:
                 state["chosen_terrain"] = TERRAIN_KEYS[state["terrain_index"]]
                 state["level_focus_back"] = False
                 return "level_select"
 
     elif event.type == pygame.MOUSEMOTION:
+        old_idx = state["terrain_index"]
+        old_back = state["terrain_focus_back"]
         if back_rect.collidepoint(event.pos):
             state["terrain_focus_back"] = True
         else:
@@ -500,11 +714,15 @@ def handle_terrain_event(event, state):
                     state["terrain_index"] = idx
                     state["terrain_focus_back"] = False
                     break
+        if state["terrain_index"] != old_idx or state["terrain_focus_back"] != old_back:
+            sound.play_sfx(sounds, "menu_move")
 
     elif event.type == pygame.MOUSEBUTTONDOWN:
         if event.button == 1:
             if back_rect.collidepoint(event.pos):
-                return "landing"
+                sound.play_sfx(sounds, "menu_select")
+                state["hero_focus_back"] = False
+                return "character_select"
             for idx in range(3):
                 hover_rect = card_rects[idx].move(0, -10)
                 if card_rects[idx].collidepoint(event.pos) or hover_rect.collidepoint(event.pos):
@@ -512,26 +730,29 @@ def handle_terrain_event(event, state):
                     state["terrain_focus_back"] = False
                     state["chosen_terrain"] = TERRAIN_KEYS[idx]
                     state["level_focus_back"] = False
+                    sound.play_sfx(sounds, "menu_select")
                     return "level_select"
 
     return None
 
 
-def try_open_level(idx, state):
-    """Open level idx+1 if unlocked; otherwise trigger locked shake feedback."""
+def try_open_level(idx, state, sounds=None):
+    """Open level idx+1 if unlocked; otherwise trigger locked shake + buzz feedback."""
     level_num = idx + 1
     if can_select(level_num):
         state["chosen_level"] = level_num
+        sound.play_sfx(sounds, "menu_select")
         if level_num == 6:
             return "play_boss"
         return "play_level"
     else:
         state["lock_shake_index"] = idx
         state["lock_shake_timer"] = 0.28
+        sound.play_sfx(sounds, "locked")
         return None
 
 
-def handle_level_select_event(event, state):
+def handle_level_select_event(event, state, sounds=None):
     """Handle keyboard and mouse input on the Level / Difficulty Selection screen.
 
     Enforces the lock rule: locked levels look grey and cannot be chosen.
@@ -545,30 +766,39 @@ def handle_level_select_event(event, state):
             row = state["level_index"] // 3
             col = (state["level_index"] % 3 - 1) % 3
             state["level_index"] = row * 3 + col
+            sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
             state["level_focus_back"] = False
             row = state["level_index"] // 3
             col = (state["level_index"] % 3 + 1) % 3
             state["level_index"] = row * 3 + col
+            sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
             if not state["level_focus_back"]:
                 if state["level_index"] < 3:
                     state["level_index"] = state["level_index"] + 3
                 else:
                     state["level_focus_back"] = True
+                sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_UP or event.key == pygame.K_w:
             if state["level_focus_back"]:
                 state["level_focus_back"] = False
+                sound.play_sfx(sounds, "menu_move")
             elif state["level_index"] >= 3:
                 state["level_index"] = state["level_index"] - 3
+                sound.play_sfx(sounds, "menu_move")
         elif event.key == pygame.K_ESCAPE or event.key == pygame.K_BACKSPACE:
+            sound.play_sfx(sounds, "menu_select")
             return "terrain_select"
         elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
             if state["level_focus_back"]:
+                sound.play_sfx(sounds, "menu_select")
                 return "terrain_select"
-            return try_open_level(state["level_index"], state)
+            return try_open_level(state["level_index"], state, sounds)
 
     elif event.type == pygame.MOUSEMOTION:
+        old_idx = state["level_index"]
+        old_back = state["level_focus_back"]
         if back_rect.collidepoint(event.pos):
             state["level_focus_back"] = True
         else:
@@ -578,17 +808,20 @@ def handle_level_select_event(event, state):
                     state["level_index"] = idx
                     state["level_focus_back"] = False
                     break
+        if state["level_index"] != old_idx or state["level_focus_back"] != old_back:
+            sound.play_sfx(sounds, "menu_move")
 
     elif event.type == pygame.MOUSEBUTTONDOWN:
         if event.button == 1:
             if back_rect.collidepoint(event.pos):
+                sound.play_sfx(sounds, "menu_select")
                 return "terrain_select"
             for idx in range(6):
                 hover_rect = card_rects[idx].move(0, -6)
                 if card_rects[idx].collidepoint(event.pos) or hover_rect.collidepoint(event.pos):
                     state["level_index"] = idx
                     state["level_focus_back"] = False
-                    return try_open_level(idx, state)
+                    return try_open_level(idx, state, sounds)
 
     return None
 
@@ -689,7 +922,7 @@ def draw_selector_arrows(screen, assets, target_rect, elapsed_time):
 
 
 def draw_landing(screen, assets, state):
-    """Draw the complete pixelated Ugly Bastards landing page."""
+    """Draw the complete pixelated Ugly Bozos landing page."""
     draw_tiled_swamp(screen, assets, state["water_frame"])
     screen.blit(assets["sky"], (0, 0))
 
@@ -761,9 +994,9 @@ def draw_controls(screen, assets, state):
     screen.blit(assets["ctrl_stick_shoot"][frame_i], (left_x + 314, panel_y + 170))
     screen.blit(assets["ctrl_bullet_normal"][frame_i], (left_x + 378, panel_y + 188))
 
-    # Right panel live animated Power-Up badges and matching Bullets
-    for row_index in range(5):
-        row_y = panel_y + 62 + row_index * 35
+    # Right panel live animated Power-Up badges (including Shield) and matching Bullets
+    for row_index in range(6):
+        row_y = panel_y + 54 + row_index * 31
         pu_frames = assets["ctrl_powerups"][row_index]
         screen.blit(pu_frames[(frame_i + row_index) % 4], (right_x + 22, row_y))
 
@@ -774,7 +1007,7 @@ def draw_controls(screen, assets, state):
     # Right panel live animated Enemy Difficulty showcase
     for col_index in range(4):
         enemy_x = right_x + 26 + col_index * 98 + 8
-        enemy_y = panel_y + 272
+        enemy_y = panel_y + 274
         enemy_frames = assets["ctrl_enemies"][col_index]
         screen.blit(enemy_frames[(frame_i + col_index) % 4], (enemy_x, enemy_y))
 
@@ -782,6 +1015,107 @@ def draw_controls(screen, assets, state):
     screen.blit(assets["btn_back_shadow"], (back_rect.left + 4, back_rect.top + 4))
     screen.blit(assets["btn_back_selected"], back_rect)
     draw_selector_arrows(screen, assets, back_rect, state["time"])
+
+
+def draw_chosen_hero_badge(screen, assets, state):
+    """Draw a compact bottom-left pill showing the chosen hero sprite and name."""
+    hero_key = state["chosen_hero"]
+    hero_info = settings.HERO_DATA[hero_key]
+    icon = assets["char_icon_1x"][hero_key]
+    name_surf = screens.render_pixel_text(hero_info["name"], 2, hero_info["accent"])
+    lbl_surf = screens.render_pixel_text("HERO", 1, (165, 178, 210))
+
+    pill_w = 50 + max(name_surf.get_width(), lbl_surf.get_width()) + 14
+    pill_rect = pygame.Rect(24, 534, pill_w, 44)
+
+    pygame.draw.rect(screen, (14, 18, 32), pill_rect)
+    pygame.draw.rect(screen, hero_info["accent"], pill_rect, 2)
+    pygame.draw.rect(screen, (24, 30, 48), pill_rect.inflate(-4, -4))
+
+    screen.blit(icon, (pill_rect.left + 8, pill_rect.top + 6))
+    screen.blit(lbl_surf, (pill_rect.left + 46, pill_rect.top + 6))
+    screen.blit(name_surf, (pill_rect.left + 46, pill_rect.top + 20))
+
+
+def draw_character_select(screen, assets, state):
+    """Draw the Character Selection screen (Design 1: 4 Classic Swamp Cards)."""
+    # 1. Dimmed Midnight Fen swamp backdrop and bobbing fireflies
+    draw_dimmed_fen_backdrop(screen, assets, 2, TERRAIN_TREE_TILES, "terrain_sky", "terrain_scrim")
+    draw_pixel_fireflies(screen, state["time"], TERRAIN_FIREFLIES)
+
+    # 2. Chunky 3D "SELECT CHARACTER" title and subtitle
+    title_img = assets["title_character"]
+    screen.blit(title_img, (settings.SCREEN_WIDTH // 2 - title_img.get_width() // 2, 20))
+
+    sub_img = assets["char_subtitle"]
+    screen.blit(sub_img, (settings.SCREEN_WIDTH // 2 - sub_img.get_width() // 2, 86))
+
+    # 3. Four vertical swamp hero cards (STICKMAN, TITO NI RENE, TITA NI RENE, MAMA NI RENE)
+    frame_i = state["anim_frame"]
+    pointer_bob = int(math.sin(state["time"] * 5.0) * 3)
+
+    for idx in range(len(settings.HERO_KEYS)):
+        hero_key = settings.HERO_KEYS[idx]
+        hero_info = settings.HERO_DATA[hero_key]
+        base_rect = state["char_card_rects"][idx]
+        is_selected = (not state["hero_focus_back"]) and (state["hero_index"] == idx)
+
+        cx = base_rect.left
+        if is_selected:
+            cy = base_rect.top - 10
+            card_img = assets["char_card_selected"]
+            stage_img = assets["char_stages_sel"][hero_info["stage"]]
+            hero_sprite = assets["char_walk_4x"][hero_key][frame_i]
+        else:
+            cy = base_rect.top
+            card_img = assets["char_card_normal"]
+            stage_img = assets["char_stages_dim"][hero_info["stage"]]
+            hero_sprite = assets["char_walk_4x"][hero_key][0]
+
+        card_cx = cx + base_rect.width // 2
+
+        # Drop shadow, card frame, and mini swamp stage window
+        screen.blit(assets["char_card_shadow"], (cx + 6, cy + 6))
+        screen.blit(card_img, (cx, cy))
+        screen.blit(stage_img, (cx + 12, cy + 14))
+
+        # Soft shadow under feet + 4x Hero Sprite
+        screen.blit(assets["char_feet_shadow"], (card_cx - 34, cy + 152))
+        sprite_rect = hero_sprite.get_rect(center=(card_cx, cy + 102))
+        screen.blit(hero_sprite, sprite_rect)
+
+        # Crisp Hero Name + subtle accent divider + style tagline
+        if is_selected:
+            name_col = (255, 255, 255)
+            tag_col = hero_info["accent"]
+        else:
+            name_col = hero_info["accent"]
+            tag_col = (172, 184, 212)
+
+        name_surf = screens.render_pixel_text(hero_info["name"], 2, name_col)
+        screen.blit(name_surf, (card_cx - name_surf.get_width() // 2, cy + 202))
+
+        div_col = hero_info["accent"] if is_selected else (64, 74, 102)
+        pygame.draw.line(screen, div_col, (card_cx - 56, cy + 226), (card_cx + 56, cy + 226), 2)
+
+        tag_surf = screens.render_pixel_text(hero_info["tag"], 2, tag_col)
+        screen.blit(tag_surf, (card_cx - tag_surf.get_width() // 2, cy + 238))
+
+        # Hovering lavender pixel pointer above the selected hero card
+        if is_selected:
+            ptr = assets["terrain_pointer"]
+            ptr_x = card_cx - ptr.get_width() // 2
+            ptr_y = cy - 26 + pointer_bob
+            screen.blit(ptr, (ptr_x, ptr_y))
+
+    # 4. Bottom centered pixelated < BACK button
+    back_rect = state["terrain_back_rect"]
+    screen.blit(assets["btn_back_shadow"], (back_rect.left + 4, back_rect.top + 4))
+    if state["hero_focus_back"]:
+        screen.blit(assets["btn_back_selected"], back_rect)
+        draw_selector_arrows(screen, assets, back_rect, state["time"])
+    else:
+        screen.blit(assets["btn_back_normal"], back_rect)
 
 
 def draw_terrain_select(screen, assets, state):
@@ -825,7 +1159,7 @@ def draw_terrain_select(screen, assets, state):
             ptr_y = cy - 26 + pointer_bob
             screen.blit(ptr, (ptr_x, ptr_y))
 
-    # 4. Bottom centered pixelated < BACK button
+    # 4. Bottom centered pixelated < BACK button and chosen hero badge
     back_rect = state["terrain_back_rect"]
     screen.blit(assets["btn_back_shadow"], (back_rect.left + 4, back_rect.top + 4))
     if state["terrain_focus_back"]:
@@ -833,6 +1167,7 @@ def draw_terrain_select(screen, assets, state):
         draw_selector_arrows(screen, assets, back_rect, state["time"])
     else:
         screen.blit(assets["btn_back_normal"], back_rect)
+    draw_chosen_hero_badge(screen, assets, state)
 
 
 def draw_level_select(screen, assets, state):
@@ -897,7 +1232,7 @@ def draw_level_select(screen, assets, state):
             ptr_y = cy - 24 + pointer_bob
             screen.blit(ptr, (ptr_x, ptr_y))
 
-    # 4. Bottom centered pixelated < BACK button
+    # 4. Bottom centered pixelated < BACK button and chosen hero badge
     back_rect = state["terrain_back_rect"]
     screen.blit(assets["btn_back_shadow"], (back_rect.left + 4, back_rect.top + 4))
     if state["level_focus_back"]:
@@ -905,3 +1240,4 @@ def draw_level_select(screen, assets, state):
         draw_selector_arrows(screen, assets, back_rect, state["time"])
     else:
         screen.blit(assets["btn_back_normal"], back_rect)
+    draw_chosen_hero_badge(screen, assets, state)
